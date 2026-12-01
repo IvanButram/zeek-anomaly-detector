@@ -77,6 +77,7 @@ func run() error {
  ports := flag.Int("ports",0,"Distinct TCP ports threshold (required)")
  count := flag.Int("connections",0,"Incoming TCP connection-record threshold (required)")
  volume := flag.Uint64("bytes",0,"Per-direction payload bytes threshold (required)")
+ pretty := flag.Bool("pretty",false,"Human-readable Russian output instead of JSON")
  flag.Parse()
  if *input=="" || net.ParseIP(*server)==nil || *window<=0 || math.IsNaN(*window) || math.IsInf(*window,0) || *ports<=0 || *count<=0 || *volume==0 { return fmt.Errorf("input, valid server IP and positive thresholds are required") }
  f,err:=os.Open(*input); if err!=nil{return err}; defer f.Close()
@@ -92,9 +93,6 @@ func run() error {
  }
  if err:=scanner.Err();err!=nil{return err}
  alerts:=detect(rows,config{*server,*window,*ports,*count,*volume})
- encoder:=json.NewEncoder(os.Stdout)
- for _,a:=range alerts {if err:=encoder.Encode(a);err!=nil{return err}}
- fmt.Fprintf(os.Stderr,"Read %d records; emitted %d warnings. Warnings are not proof of attacks.\n",len(rows),len(alerts))
- return nil
+ return writeReport(os.Stdout,os.Stderr,alerts,len(rows),*pretty)
 }
 func main(){if err:=run();err!=nil{log.Fatal(err)}}
