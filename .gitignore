@@ -1,0 +1,5 @@
+/bin/
+*.log
+*.pcap
+*.pcapng
+.env
