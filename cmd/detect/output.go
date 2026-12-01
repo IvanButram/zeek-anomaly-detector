@@ -35,7 +35,7 @@ func prettyAlert(a alert, number int) string {
 
 func writeReport(out, summary io.Writer, alerts []alert, records int, pretty bool) error {
  if pretty {
-  if _,err:=fmt.Fprintln(out,"Результат анализа журнала Zeek\n");err!=nil{return err}
+  if _,err:=fmt.Fprintln(out,"Результат анализа журнала Zeek");err!=nil{return err}
   for i,a:=range alerts {if _,err:=io.WriteString(out,prettyAlert(a,i+1));err!=nil{return err}}
   if _,err:=fmt.Fprintf(out,"Прочитано записей: %d\nПредупреждений: %d\n",records,len(alerts));err!=nil{return err}
   if len(alerts)==0 {if _,err:=fmt.Fprintln(out,"Условия срабатывания правил не выполнены.");err!=nil{return err}}
